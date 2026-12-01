@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Search, Edit, Trash2, Package, X, Loader2 } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Package, X, Loader2, AlertTriangle } from 'lucide-react';
 import { deleteDoc, doc } from 'firebase/firestore';
 import { db } from '@/firebase';
 import { toast } from '@/hooks/use-toast';
@@ -28,11 +28,12 @@ export default function TabelaPatrimonio({ itens, secoes, categorias, onUpdate, 
 
   const itensFiltrados = itens.filter(item => {
     const searchLower = search.toLowerCase();
-    const matchSearch = 
-      item.nome.toLowerCase().includes(searchLower) ||
-      item.descricao.toLowerCase().includes(searchLower) ||
-      item.numeroTombo.toLowerCase().includes(searchLower) ||
-      item.secaoNome.toLowerCase().includes(searchLower);
+    const campos = [
+      item.nome, item.descricao, item.numeroTombo, item.secaoNome,
+      item.numeroSerie, item.especificacaoInventario, item.estadoConservacao,
+      item.detalhes?.placa, item.detalhes?.prefixo,
+    ];
+    const matchSearch = campos.some((c) => String(c ?? '').toLowerCase().includes(searchLower));
 
     const matchSecao = !filtroSecao || item.secaoId === filtroSecao;
     const matchCategoria = !filtroCategoria || item.categoriaId === filtroCategoria;
@@ -188,6 +189,7 @@ export default function TabelaPatrimonio({ itens, secoes, categorias, onUpdate, 
                   <TableHead className="hidden md:table-cell">Descrição</TableHead>
                   <TableHead>Seção</TableHead>
                   <TableHead className="hidden sm:table-cell">Categoria</TableHead>
+                  <TableHead className="hidden lg:table-cell">Estado</TableHead>
                   <TableHead className="text-right">Valor</TableHead>
                   <TableHead className="w-[100px]">Ações</TableHead>
                 </TableRow>
@@ -198,9 +200,21 @@ export default function TabelaPatrimonio({ itens, secoes, categorias, onUpdate, 
                   return (
                     <TableRow key={item.id}>
                       <TableCell className="font-mono text-xs">{item.numeroTombo}</TableCell>
-                      <TableCell className="font-medium">{item.nome}</TableCell>
+                      <TableCell className="font-medium">
+                        <div className="flex items-center gap-1.5">
+                          {item.alertasImportacao && (
+                            <span title={item.alertasImportacao} aria-label={`Pendência: ${item.alertasImportacao}`}>
+                              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
+                            </span>
+                          )}
+                          {item.nome}
+                        </div>
+                        {item.numeroSerie && (
+                          <div className="font-mono text-xs text-muted-foreground">{item.numeroSerie}</div>
+                        )}
+                      </TableCell>
                       <TableCell className="hidden md:table-cell max-w-[200px] truncate text-sm text-muted-foreground">
-                        {item.descricao}
+                        {item.especificacaoInventario || item.descricao}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
@@ -209,6 +223,7 @@ export default function TabelaPatrimonio({ itens, secoes, categorias, onUpdate, 
                         </div>
                       </TableCell>
                       <TableCell className="hidden sm:table-cell text-sm">{item.categoria}</TableCell>
+                      <TableCell className="hidden lg:table-cell text-sm">{item.estadoConservacao || '-'}</TableCell>
                       <TableCell className="text-right font-medium">{formatCurrency(item.valor)}</TableCell>
                       <TableCell>
                         <div className="flex gap-1">

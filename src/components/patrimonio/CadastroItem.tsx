@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
-import { collection, addDoc, updateDoc, doc } from 'firebase/firestore';
+import { collection, addDoc, updateDoc, doc, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/firebase';
 import { toast } from '@/hooks/use-toast';
 import { ItemPatrimonio, CategoriaPatrimonio, Secao } from './PatrimonioPage';
@@ -57,6 +57,22 @@ export default function CadastroItem({ item, categorias, secoes, defaultSecaoId,
 
     setSaving(true);
     try {
+      // Tombo é a chave do patrimônio: não deixa cadastrar dois itens com o mesmo número
+      // (compara também sem zeros à esquerda: 003512 = 3512).
+      const tombo = formData.numeroTombo.trim();
+      const semZeros = tombo.replace(/^0+/, '');
+      const variantes = [...new Set([tombo, semZeros, semZeros.padStart(6, '0')])].slice(0, 10);
+      const repetidos = await getDocs(query(collection(db, 'patrimonio_itens'), where('numeroTombo', 'in', variantes)));
+      const outro = repetidos.docs.find((d) => d.id !== item?.id);
+      if (outro) {
+        toast({
+          title: 'Tombo já cadastrado',
+          description: `O tombo ${tombo} já pertence a "${outro.data().nome}".`,
+          variant: 'destructive',
+        });
+        return;
+      }
+
       const itemData = {
         nome: formData.nome.trim(),
         descricao: formData.descricao.trim(),

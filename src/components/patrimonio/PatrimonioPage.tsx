@@ -39,6 +39,15 @@ export interface ItemPatrimonio {
   valor: number;
   numeroTombo: string;
   observacoes?: string;
+  // Campos vindos da importação do inventário anual (scripts/inventario)
+  estadoConservacao?: string;
+  unidade?: string;
+  subunidade?: string;
+  especificacaoInventario?: string;
+  numeroSerie?: string | null;
+  detalhes?: Record<string, string | number | boolean>;
+  alertasImportacao?: string | null;
+  inventario?: { anoExercicio: number; fonte: string; situacao: string };
   createdAt: Date;
   updatedAt: Date;
 }
