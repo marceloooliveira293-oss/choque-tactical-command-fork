@@ -8,6 +8,7 @@ import TabelaPatrimonio from './TabelaPatrimonio';
 import CadastroCategoria from './CadastroCategoria';
 import EntradaPatrimonio from './EntradaPatrimonio';
 import ImportarInventario from './ImportarInventario';
+import ConferirDuplicados from './ConferirDuplicados';
 
 export interface Secao {
   id: string;
@@ -179,8 +180,9 @@ export default function PatrimonioPage() {
         <TabsContent value="entrada" className="mt-6">
           <EntradaPatrimonio />
         </TabsContent>
-        <TabsContent value="inventario" className="mt-6">
+        <TabsContent value="inventario" className="mt-6 space-y-6">
           <ImportarInventario onUpdate={loadData} />
+          <ConferirDuplicados onUpdate={loadData} />
         </TabsContent>
       </Tabs>
     </div>

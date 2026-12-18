@@ -10,12 +10,15 @@ import ExcelJS from 'exceljs';
 import { db } from '@/firebase';
 import { toast } from '@/hooks/use-toast';
 import { autorAtual } from '@/lib/cavalhada';
+import { carregarCadastrosExistentes, ondeJaConsta } from '@/lib/inventarioDuplicados';
 
 // Lê a planilha do inventário (.xlsx) ou o inventario_rpmont_AAAA.json (gerados por
 // scripts/inventario/parse_inventario.py). Também aceita uma planilha simples com as
 // colunas do PDF: Tombo, Especificação, Estado de conservação, Valor.
 // e grava em patrimonio_itens usando o TOMBO como chave: atualiza o que já existe,
 // cria o que falta. Pode importar de novo sem duplicar.
+// Armamento/colete que já estão na Reserva de Armamento e viaturas que já estão na Frota
+// (mesmo nº de série ou placa) não entram no Patrimônio.
 
 interface ItemInventario {
   tombo: string;
@@ -43,6 +46,7 @@ interface Previa {
   comAlerta: number;
   valorTotal: number;
   existentes: Map<string, string>;
+  jaConsta: { item: ItemInventario; onde: string }[];
 }
 
 const CORES = ['bg-blue-500', 'bg-green-500', 'bg-amber-500', 'bg-red-500', 'bg-purple-500',
@@ -183,7 +187,15 @@ export default function ImportarInventario({ onUpdate }: { onUpdate: () => void 
     if (!file) return;
     setLendo(true);
     try {
-      const arquivo = await lerArquivoInventario(file);
+      const lido = await lerArquivoInventario(file);
+      const cadastros = await carregarCadastrosExistentes();
+      const jaConsta: Previa['jaConsta'] = [];
+      const itens = lido.itens.filter((item) => {
+        const onde = ondeJaConsta(item.detalhes, null, cadastros);
+        if (onde) jaConsta.push({ item, onde: `${onde.modulo}: ${onde.descricao}` });
+        return !onde;
+      });
+      const arquivo = { ...lido, itens };
       const existentes = new Map<string, string>();
       (await getDocs(collection(db, 'patrimonio_itens'))).docs.forEach((d) => {
         const t = semZeros(d.data().numeroTombo);
@@ -193,6 +205,7 @@ export default function ImportarInventario({ onUpdate }: { onUpdate: () => void 
       setPrevia({
         arquivo,
         existentes,
+        jaConsta,
         atualizar,
         novos: arquivo.itens.length - atualizar,
         comAlerta: arquivo.itens.filter((i) => i.alertas).length,
@@ -298,11 +311,24 @@ export default function ImportarInventario({ onUpdate }: { onUpdate: () => void 
           <div className="space-y-4 rounded-lg border p-4">
             <p className="text-sm text-muted-foreground">{previa.arquivo.fonte} · exercício {previa.arquivo.anoExercicio}</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Resumo rotulo="Itens no arquivo" valor={previa.arquivo.itens.length} />
+              <Resumo rotulo="Itens a importar" valor={previa.arquivo.itens.length} />
               <Resumo rotulo="Novos" valor={previa.novos} />
               <Resumo rotulo="Já existem (atualizar)" valor={previa.atualizar} />
               <Resumo rotulo="Valor total" valor={moeda(previa.valorTotal)} />
             </div>
+            {previa.jaConsta.length > 0 && (
+              <details className="text-sm">
+                <summary className="cursor-pointer text-blue-600">
+                  {previa.jaConsta.length} itens já constam na Reserva de Armamento ou na Frota e não vão entrar no
+                  Patrimônio (ver lista)
+                </summary>
+                <ul className="mt-2 max-h-60 space-y-1 overflow-auto text-muted-foreground">
+                  {previa.jaConsta.map(({ item, onde }) => (
+                    <li key={item.tombo}>Tombo {item.tombo} · {item.nome} → {onde}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
             {previa.comAlerta > 0 && (
               <p className="flex items-start gap-2 text-sm text-amber-600">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -310,7 +336,7 @@ export default function ImportarInventario({ onUpdate }: { onUpdate: () => void 
                 para você corrigir depois.
               </p>
             )}
-            <Button onClick={importar} disabled={importando}>
+            <Button onClick={importar} disabled={importando || !previa.arquivo.itens.length}>
               {importando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileUp className="mr-2 h-4 w-4" />}
               Importar {previa.arquivo.itens.length} itens
             </Button>
