@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Shield, MessageSquare, Truck, Target, Users, FileText, Bot, GraduationCap, UserCog, Crown, Stethoscope, Hammer, LogOut, ChevronRight } from 'lucide-react';
+import { Shield, MessageSquare, Truck, Target, Users, FileText, Bot, GraduationCap, UserCog, Crown, Stethoscope, Hammer, LogOut } from 'lucide-react';
 import logoRegimento from '@/assets/logo-regimento.jpg';
 import LoginSistema from '@/components/LoginSistema';
 import { nomeUsuarioLogado, sairDoSistema, temAcesso } from '@/components/RequireLogin';
@@ -157,9 +157,9 @@ const Home = () => {
       
       <div className="max-w-6xl w-full relative z-10">
         {/* Header */}
-        <div className="text-center mb-6 md:mb-12">
-          <div className="flex justify-center mb-3 md:mb-6">
-            <div className="w-20 h-20 md:w-24 md:h-24 bg-tactical-medium rounded-full p-1 border-2 border-tactical-light overflow-hidden">
+        <div className="text-center mb-12">
+          <div className="flex justify-center mb-6">
+            <div className="w-24 h-24 bg-tactical-medium rounded-full p-1 border-2 border-tactical-light overflow-hidden">
               <img 
                 src={logoRegimento} 
                 alt="1º Regimento Logo" 
@@ -167,18 +167,18 @@ const Home = () => {
               />
             </div>
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-wide mb-1 md:mb-4">
+          <h1 className="text-4xl font-bold text-foreground tracking-wide mb-4">
             RPMONT
           </h1>
-          <p className="text-sm md:text-xl text-muted-foreground font-medium">
+          <p className="text-xl text-muted-foreground font-medium">
             SISTEMA INTEGRADO DE GESTÃO OPERACIONAL
           </p>
           {usuarioLogado && (
-            <div className="mt-3 md:mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <span className="text-sm text-muted-foreground">
                 Logado como <strong className="text-foreground">{usuarioLogado}</strong>
               </span>
-              <Button variant="outline" size="sm" className="max-md:h-11" onClick={handleSair}>
+              <Button variant="outline" size="sm" onClick={handleSair}>
                 <LogOut className="h-4 w-4 mr-2" />
                 Sair / trocar usuário
               </Button>
@@ -187,38 +187,35 @@ const Home = () => {
         </div>
 
         {/* Systems Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 md:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {systems.map((system) => (
-            /* No celular cada sistema é uma linha compacta; no computador, um cartão. */
             <Card 
               key={system.id} 
-              className="max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:p-3 bg-card border-border shadow-tactical hover:shadow-tactical-glow transition-all duration-300 cursor-pointer"
+              className="bg-card border-border shadow-tactical hover:shadow-tactical-glow transition-all duration-300 cursor-pointer"
               onClick={() => handleSystemAccess(system)}
             >
-              <CardHeader className="text-center pb-4 max-md:contents">
-                <div className="flex justify-center md:mb-4 max-md:row-span-2">
-                  <div className="w-12 h-12 md:w-16 md:h-16 bg-tactical-medium rounded-lg p-2.5 md:p-3 border border-tactical-light">
+              <CardHeader className="text-center pb-4">
+                <div className="flex justify-center mb-4">
+                  <div className="w-16 h-16 bg-tactical-medium rounded-lg p-3 border border-tactical-light">
                     <system.icon className="w-full h-full text-tactical-text" />
                   </div>
                 </div>
-                <CardTitle className="text-base md:text-lg font-bold text-foreground tracking-wide max-md:!m-0 max-md:self-end max-md:text-left max-md:leading-tight">
+                <CardTitle className="text-lg font-bold text-foreground tracking-wide">
                   {system.title}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="text-center max-md:contents">
-                <p className="text-sm text-muted-foreground md:mb-6 max-md:col-start-2 max-md:row-start-2 max-md:self-start max-md:text-left">
+              <CardContent className="text-center">
+                <p className="text-sm text-muted-foreground mb-6">
                   {system.description}
                 </p>
                 <Button 
-                  aria-label={`Acessar ${system.title}`}
-                  className="w-full max-md:col-start-3 max-md:row-span-2 max-md:row-start-1 max-md:h-11 max-md:w-11 max-md:p-0 bg-primary hover:bg-tactical-light text-primary-foreground font-bold py-3 shadow-tactical transition-all duration-200"
+                  className="w-full bg-primary hover:bg-tactical-light text-primary-foreground font-bold py-3 shadow-tactical transition-all duration-200"
                   onClick={(e) => {
                     e.stopPropagation();
                     handleSystemAccess(system);
                   }}
                 >
-                  <span className="max-md:hidden">ACESSAR</span>
-                  <ChevronRight className="md:hidden" />
+                  ACESSAR
                 </Button>
               </CardContent>
             </Card>
@@ -234,7 +231,7 @@ const Home = () => {
         )}
 
         {/* Footer */}
-        <div className="text-center mt-6 md:mt-12">
+        <div className="text-center mt-12">
           <p className="text-xs text-muted-foreground">
             Sistema integrado • RPMONT PM-CE • DKCODE
           </p>
