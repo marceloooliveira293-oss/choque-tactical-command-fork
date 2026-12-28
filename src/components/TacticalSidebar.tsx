@@ -23,9 +23,12 @@ interface TacticalSidebarProps {
   onSectionChange: (section: string) => void;
   isAdmin?: boolean;
   acessoReservaArmamento?: boolean;
+  /** Dentro da gaveta do celular: ocupa toda a largura e não recolhe. */
+  gaveta?: boolean;
+  className?: string;
 }
 
-const TacticalSidebar = ({ activeSection, onSectionChange, isAdmin = false, acessoReservaArmamento = false }: TacticalSidebarProps) => {
+const TacticalSidebar = ({ activeSection, onSectionChange, isAdmin = false, acessoReservaArmamento = false, gaveta = false, className = '' }: TacticalSidebarProps) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const adminMenuItems = [
@@ -54,7 +57,7 @@ const TacticalSidebar = ({ activeSection, onSectionChange, isAdmin = false, aces
   const menuItems = isAdmin ? adminMenuItems : userMenuItems;
 
   return (
-    <aside className={`${isCollapsed ? 'w-16' : 'w-64'} bg-background border-r border-sidebar-border transition-all duration-300 flex flex-col shadow-tactical h-full`}>
+    <aside className={`${gaveta ? 'w-full' : isCollapsed ? 'w-16' : 'w-64'} ${className} bg-background border-r border-sidebar-border transition-all duration-300 flex flex-col shadow-tactical h-full`}>
       {/* Header */}
       <div className="p-4 border-b border-sidebar-border">
         <div className="flex items-center justify-between">
@@ -77,20 +80,20 @@ const TacticalSidebar = ({ activeSection, onSectionChange, isAdmin = false, aces
               </div>
             </div>
           )}
-          <Button
+          {!gaveta && <Button
             variant="ghost"
             size="icon"
             onClick={() => setIsCollapsed(!isCollapsed)}
             className="text-sidebar-foreground hover:bg-sidebar-accent"
           >
             {isCollapsed ? <Menu className="h-4 w-4" /> : <X className="h-4 w-4" />}
-          </Button>
+          </Button>}
         </div>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 p-4">
-        <ul className="space-y-2">
+      <nav className={`flex-1 ${gaveta ? 'overflow-y-auto p-2' : 'p-4'}`}>
+        <ul className={gaveta ? 'space-y-1' : 'space-y-2'}>
           {menuItems.map((item) => (
             <li key={item.id}>
               <Button
@@ -126,7 +129,7 @@ const TacticalSidebar = ({ activeSection, onSectionChange, isAdmin = false, aces
 
       {/* Footer */}
       <div className="p-4 border-t border-sidebar-border">
-        {!isCollapsed && (
+        {!isCollapsed && !gaveta && (
           <div className="mb-4 p-3 bg-tactical-medium rounded border border-border">
             <div className="flex items-center gap-2 mb-2">
               <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>

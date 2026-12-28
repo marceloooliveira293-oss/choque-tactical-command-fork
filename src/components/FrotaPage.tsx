@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Car, Activity, AlertTriangle, Wrench, Tags, FileText, Disc, ClipboardList, Fuel, Smartphone } from 'lucide-react';
+import SeletorAbasMobile from './SeletorAbasMobile';
 import HistoricoValesPage from './frota/HistoricoValesPage';
 import FrotaDashboard from './frota/FrotaDashboard';
 import KmSaldoPage from './frota/KmSaldoPage';
@@ -13,6 +14,13 @@ import PneusPage from './frota/PneusPage';
 import ControleOficinaPage from './frota/ControleOficinaPage';
 import FiscalizacaoViaturasPage from './frota/FiscalizacaoViaturasPage';
 
+const ABAS = [
+  { valor: 'dashboard', nome: 'Dashboard' }, { valor: 'categoria', nome: 'Categoria' }, { valor: 'km-saldo', nome: 'KM/Saldo' },
+  { valor: 'fichas', nome: 'Fichas' }, { valor: 'fiscalizacao', nome: 'Fiscalização' }, { valor: 'pneus', nome: 'Pneus' },
+  { valor: 'avarias', nome: 'Avarias' }, { valor: 'controle-oficina', nome: 'Controle Oficina' }, { valor: 'oficina', nome: 'Oficina' },
+  { valor: 'vales', nome: 'Vales' },
+];
+
 const FrotaPage = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
 
@@ -23,7 +31,8 @@ const FrotaPage = () => {
       </CardHeader>
       <CardContent>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-10 mb-6">
+          <SeletorAbasMobile rotulo="Área da frota" valor={activeTab} onChange={setActiveTab} abas={ABAS} />
+          <TabsList className="grid w-full grid-cols-10 mb-6 max-md:hidden">
             <TabsTrigger value="dashboard" className="flex items-center gap-2">
               <Activity className="h-4 w-4" />
               Dashboard

@@ -4,6 +4,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import TacticalSidebar from '@/components/TacticalSidebar';
+import SeletorAbasMobile from '@/components/SeletorAbasMobile';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { useLogisticaMobile } from '@/hooks/use-logistica-mobile';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import ViaturaTable from '@/components/ViaturaTable';
@@ -17,7 +20,8 @@ import {
   CheckCircle,
   Clock,
   TrendingUp,
-  UserPlus
+  UserPlus,
+  Menu
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import FrotaPage from '@/components/FrotaPage';
@@ -49,15 +53,37 @@ import ValesPendentesAlerta from '@/components/frota/ValesPendentesAlerta';
 import DisposicaoPage from '@/components/disposicao/DisposicaoPage';
 import GerenciarNoticiasTotem from '@/components/painel-noticias/GerenciarNoticiasTotem';
 
+const NOMES_SECAO: Record<string, string> = {
+  dashboard: 'Dashboard', patrimonio: 'Patrimônio', belico: 'Bélico', frota: 'Frota', policial: 'Policial',
+  'guarda-quartel': 'Guarda do Quartel', gestao: 'Gestão', reserva: 'Reserva', documentos: 'Documentos',
+  'ordens-servico': "Ordens de Serviço", servicos: 'Serviços', 'projetos-sociais': 'Projetos Sociais', 'painel-totem': 'Painel Totem',
+};
+
+const ABAS_BELICO = [
+  { valor: 'consulta', nome: 'Consulta Rápida' }, { valor: 'cautelas', nome: 'Cautelas' }, { valor: 'coletes', nome: 'Coletes' },
+  { valor: 'saiu-carga', nome: 'Saiu da Carga' }, { valor: 'materiais', nome: 'Materiais' }, { valor: 'estoque', nome: 'Carga' },
+  { valor: 'analise', nome: 'Análise' }, { valor: 'relatorios', nome: 'Relatórios' }, { valor: 'transferencias', nome: 'Transferências' },
+];
+
 const AdminDashboard = () => {
   const [activeSection, setActiveSection] = useState('dashboard');
+  const [menuAberto, setMenuAberto] = useState(false);
   const location = useLocation();
+  useLogisticaMobile();
+
+  const mudarSecao = (secao: string) => {
+    setActiveSection(secao);
+    setMenuAberto(false);
+    window.scrollTo(0, 0);
+  };
 
   useEffect(() => {
     if (location.state?.activeSection) {
       setActiveSection(location.state.activeSection);
     }
-  }, [location.state]);
+    // Só ao navegar de verdade: fechar uma janela com o "voltar" não pode trocar a seção.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
 
   const renderContent = () => {
     switch (activeSection) {
@@ -91,12 +117,28 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex font-military">
-      <TacticalSidebar activeSection={activeSection} onSectionChange={setActiveSection} isAdmin={true} />
+    <div className="min-h-screen bg-background flex max-md:flex-col font-military">
+      {/* Celular: barra no topo com o menu em gaveta */}
+      <div className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-card px-2 md:hidden">
+        <Button variant="ghost" size="icon" className="h-11 w-11" aria-label="Abrir menu" onClick={() => setMenuAberto(true)}>
+          <Menu className="h-5 w-5" />
+        </Button>
+        <div>
+          <p className="font-bold leading-tight text-foreground">{NOMES_SECAO[activeSection] ?? 'Dashboard'}</p>
+          <p className="text-xs text-muted-foreground">Gestão e Logística</p>
+        </div>
+      </div>
+      <Sheet open={menuAberto} onOpenChange={setMenuAberto}>
+        <SheetContent side="left" data-menu aria-describedby={undefined} className="w-72 p-0 md:hidden [&>button]:right-1 [&>button]:p-3.5">
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <TacticalSidebar activeSection={activeSection} onSectionChange={mudarSecao} isAdmin gaveta />
+        </SheetContent>
+      </Sheet>
+      <TacticalSidebar className="max-md:hidden" activeSection={activeSection} onSectionChange={setActiveSection} isAdmin={true} />
 
-      <main className="flex-1 p-6 overflow-auto">
+      <main className="min-w-0 flex-1 p-3 md:p-6 md:overflow-auto">
         <div className="max-w-7xl mx-auto">
-          <header className="mb-8">
+          <header className="mb-8 max-md:hidden">
             <h1 className="text-3xl font-bold text-foreground tracking-wide">
               PAINEL ADMINISTRATIVO
             </h1>
@@ -531,7 +573,7 @@ const DashboardOverview = () => {
               {alertasChegada.map((alerta: any) => (
                 <div key={alerta.id} className="bg-background p-3 rounded-lg border border-blue-700/30">
                   <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
+                    <div className="flex-1 max-md:basis-full">
                       <p className="font-medium">{alerta.policialPostGrad} {alerta.policialNome}</p>
                       <p className="text-sm text-muted-foreground">
                         Origem: {alerta.unidadeOrigem} • Chegada: {new Date(alerta.dataChegada).toLocaleDateString('pt-BR')}
@@ -709,7 +751,7 @@ const DashboardOverview = () => {
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-6">
         {stats.map((stat, index) => (
           <Card key={index} className="bg-card border-border shadow-tactical">
             <CardContent className="p-6">
@@ -725,7 +767,7 @@ const DashboardOverview = () => {
                     {stat.description}
                   </p>
                 </div>
-                <div className="p-3 bg-accent rounded-lg">
+                <div className="p-3 bg-accent rounded-lg max-md:hidden">
                   <stat.icon className="h-6 w-6 text-accent-foreground" />
                 </div>
               </div>
@@ -757,6 +799,8 @@ const DashboardOverview = () => {
 
 const PatrimonioContent = () => <PatrimonioPage />;
 const BelicoContent = () => {
+  const [aba, setAba] = useState('cautelas');
+
   return (
     <div className="space-y-6">
       <Card className="bg-card border-border shadow-tactical">
@@ -770,8 +814,9 @@ const BelicoContent = () => {
           </p>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="cautelas" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-9">
+          <SeletorAbasMobile rotulo="Área do bélico" valor={aba} onChange={setAba} abas={ABAS_BELICO} />
+          <Tabs value={aba} onValueChange={setAba} className="space-y-6">
+            <TabsList className="grid w-full grid-cols-9 max-md:hidden">
               <TabsTrigger value="consulta">Consulta Rápida</TabsTrigger>
               <TabsTrigger value="cautelas">Cautelas</TabsTrigger>
               <TabsTrigger value="coletes">Coletes</TabsTrigger>

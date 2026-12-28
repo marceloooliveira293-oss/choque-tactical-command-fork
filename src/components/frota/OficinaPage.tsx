@@ -285,7 +285,7 @@ const OficinaPage = () => {
       <Card className="bg-card border-border shadow-tactical">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-foreground">Controle de Oficina</CardTitle>
-          <div className="flex space-x-2">
+          <div className="flex space-x-2 max-md:flex-wrap max-md:gap-2 max-md:space-x-0">
             <Dialog open={isOficinaCadastroOpen} onOpenChange={setIsOficinaCadastroOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline" className="bg-secondary hover:bg-secondary/90">
